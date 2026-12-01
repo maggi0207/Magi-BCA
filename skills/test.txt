@@ -1,9 +1,34 @@
-150585 — Keep NPP Exception Search enabled when a name contains a space or a dash. Do not commit.
+Updated the NPP Exception Search letter-count checks in the client and API. Spaces and dashes no longer count against the letter minimum, but other nonletter characters remain invalid. First Name needs at least 1 letter; Last Name needs at least 2. A value containing only spaces/dashes is invalid. The State/License pair rule is unchanged, and the original name values are still passed through to the search.
 
-NPP Exception Search, Reason "Practitioner does not have NPI". First Name PaulettaTest and Last Name PractitionerTest leave Search enabled. Last Name "Practitioner Test" disables Search. First Name "Pauletta-Test" disables Search. The minimum letters are already present.
+**Before-edit quotes**
 
-Quote IsValidNppExceptionCriteria and ValidateForNppExceptionSearch before editing. The letter count must ignore spaces and dashes. First Name still needs at least 1 letter. Last Name still needs at least 2 letters. A value that is only spaces or only dashes stays invalid. The State and License pair rule stays as it is.
+`IsValidNppExceptionCriteria`:
+```csharp
+if (!IsValidNppLastName(lastName))
+    return false;
 
-Do not change NPI search, Begin PAF, Recruitment, or PSG. Do not trim the space or dash out of the value sent to the search.
+if (string.IsNullOrWhiteSpace(firstName) || !firstName.Trim().All(char.IsLetter))
+    return false;
 
-Build Hca.Credentialing.Client and the API project that validates the search. Report the character check.
+var hasState = !string.IsNullOrWhiteSpace(state);
+var hasLicenseNumber = !string.IsNullOrWhiteSpace(licenseNumber);
+return hasState == hasLicenseNumber && (!hasLicenseNumber || licenseNumber.Trim().Length >= 2);
+```
+
+`ValidateForNppExceptionSearch`:
+```csharp
+if (string.IsNullOrWhiteSpace(LastName) || LastName.Trim().Length < 2 || !LastName.Trim().All(char.IsLetter))
+    throw new ArgumentException("Last Name must contain at least 2 alpha characters.");
+
+if (string.IsNullOrWhiteSpace(FirstName) || !FirstName.Trim().All(char.IsLetter))
+    throw new ArgumentException("Must be a minimum of 1 alpha characters");
+
+var hasState = !string.IsNullOrWhiteSpace(State);
+var hasLicenseNumber = !string.IsNullOrWhiteSpace(LicenseNumber);
+if (hasState != hasLicenseNumber)
+    throw new ArgumentException("State and License Number must both be provided.");
+```
+
+The character check now counts `char.IsLetter` characters and accepts whitespace or `-` as separators. Relevant files: `PractitionerSearchForm.razor.cs`, `PractitionerSearchParameters.cs`, and `NppExceptionSearchTests.cs`.
+
+Both `Hca.Credentialing.Client` and `Hca.Credentialing.Cactus.Api` builds passed with zero warnings and errors. The focused API tests passed **22/22**. No commit was made.
