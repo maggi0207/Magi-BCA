@@ -1,6 +1,9 @@
-Commit only the 150211 NPP processor change. Do not push.
-Stage CactusUpdater, CrudPractitionerLicensesOperation, EnsureNppNpiLicenseAsync, and the focused NPP tests. NPP leaves ShouldGeneratePacket and ShouldUpdatePacketCvis false, skips the DEA insert, and inserts LICENSE_RTK D2R0045OCI only when that provider has no such row.
-Do not stage the PAF API project file, NppTaskForm, AuditLog.cs, SubmitPafStrategy.cs, PracticeAddressModal.razor, StartPafFrom, or skills. If any other file is in the diff, stop and report it.
-Message:
-skip packet and DEA on NPP submit and keep a single NPI license
-Return the hash and git status. Do not push.
+150585 — Keep NPP Exception Search enabled when a name contains a space or a dash. Do not commit.
+
+NPP Exception Search, Reason "Practitioner does not have NPI". First Name PaulettaTest and Last Name PractitionerTest leave Search enabled. Last Name "Practitioner Test" disables Search. First Name "Pauletta-Test" disables Search. The minimum letters are already present.
+
+Quote IsValidNppExceptionCriteria and ValidateForNppExceptionSearch before editing. The letter count must ignore spaces and dashes. First Name still needs at least 1 letter. Last Name still needs at least 2 letters. A value that is only spaces or only dashes stays invalid. The State and License pair rule stays as it is.
+
+Do not change NPI search, Begin PAF, Recruitment, or PSG. Do not trim the space or dash out of the value sent to the search.
+
+Build Hca.Credentialing.Client and the API project that validates the search. Report the character check.
