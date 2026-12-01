@@ -1,10 +1,9 @@
-Commit only the 150585 NPP Exception Search name check. Do not push.
+150585 — Stop the First Name minimum-character error for a space or hyphen. Do not commit.
 
-Stage PractitionerSearchForm.razor.cs, PractitionerSearchParameters.cs, and NppExceptionSearchTests.cs. The letter count ignores spaces and dashes. First Name still needs at least 1 letter. Last Name still needs at least 2. The typed name is still sent to the search.
+QA retest after the letter-count change: Search stays enabled. Last Name accepts a space or a hyphen with no field error. First Name still shows the minimum-character validation error.
 
-Do not stage CactusUpdater, CrudPractitionerLicensesOperation, NppTaskForm, the PAF API project file, or skills. If any other file is in the diff, stop and report it.
+Quote the First Name input validator on the NPP Exception Search form. It is separate from IsValidNppExceptionCriteria. Use that same letter count for the First Name message. One letter plus a space or a hyphen is valid. A value with no letters still shows the existing minimum message.
 
-Message:
-allow a space or dash in an NPP exception search name
+Do not change the Last Name field, Search enablement, the API check, or the value sent to the search.
 
-Return the hash and git status. Do not push.
+Build Hca.Credentialing.Client. Report the First Name validator you changed.
