@@ -1,9 +1,33 @@
-150585 — Stop the First Name minimum-character error for a space or hyphen. Do not commit.
+When creating an NPP PAF, an existing state license is selected and a License PSV document is uploaded successfully. However, on the Review & Submit page, the system incorrectly displays that the License PSV is not uploaded and state license details are not available.
 
-QA retest after the letter-count change: Search stays enabled. Last Name accepts a space or a hyphen with no field error. First Name still shows the minimum-character validation error.
+Steps to Reproduce
+Navigate to NPP PAF Creation.
+Select a practitioner.
+Select facility/facilities.
+In the State License PSV section, select an existing state license (e.g., CT | CT7878787).
+Verify the license details populate automatically.
+Upload a valid License PSV document.
+Complete all other required PAF fields.
+Click Next and navigate to the Review & Submit page.
+Observe the State License section.
+Actual Result
+Review & Submit page displays License PSV as Not Uploaded.
+Review & Submit page displays State License Details Not Available.
+Previously selected state license information and uploaded PSV are not reflected.
+Expected Result
+Review & Submit page should display the selected existing state license details.
+Uploaded License PSV document should be reflected as uploaded.
+State license information should remain consistent between data entry and Review & Submit pages.
+Additional Observation
+The issue occurs when using an existing state license selected from the available license list and uploading a License PSV document before proceeding to Review & Submit.
 
-Quote the First Name input validator on the NPP Exception Search form. It is separate from IsValidNppExceptionCriteria. Use that same letter count for the First Name message. One letter plus a space or a hyphen is valid. A value with no letters still shows the existing minimum message.
 
-Do not change the Last Name field, Search enablement, the API check, or the value sent to the search.
 
-Build Hca.Credentialing.Client. Report the First Name validator you changed.
+
+
+Image
+
+Image
+
+
+Refer the attached issue recording - 
