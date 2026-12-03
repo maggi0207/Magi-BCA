@@ -1,15 +1,255 @@
 150800 — Show every included state license and its PSV on Review & Submit. Do not commit.
 
-The work form stores each included license in IncludedStateLicenses and that license's file in LicensePsvAttachments, keyed by the license key. ReviewNppTask still reads the old single SelectedStateLicenseKey and the old single License PSV. Those are empty, so Review & Submit shows "Selected license details unavailable" and "License PSV: Not uploaded".
+Task: Migrate Install Base to the New Business-Provided MCP Server
 
-Quote ReviewNppTask before editing. Cover both ways a license is included.
+Role
 
-1. Existing license. Example: Adam Craig Alder, CT | CT7878787 checked. The card has Connecticut, Effective Date 12/01/2026, License Number CT7878787, Status Active, Expiration Date 12/15/2028, Field of Licensure Audiologist, and Upload License PSV test.docx. Review shows those same seven values. It does not show "Selected license details unavailable" or "Not uploaded".
+Act as a Senior Python AI Agent Architect specializing in LangGraph, FastAPI, MCP integrations, Snowflake and production-grade agent systems.
 
-2. New license. The user checks None of these apply, or the provider has no licenses and the empty card is already open. The user fills State, Effective Date, License Number, Status, Expiration Date, Field of Licensure, and uploads a License PSV. Review shows those same seven values for that new license. Add another license adds another block with its own seven values.
+1. Business Requirement
 
-Each included license is its own block, in the same order as on the work form. A license with no file still says Not uploaded. A file that is present shows its file name. Sanctions PSV and NPI PSV stay the single task-level files they are now.
+Currently, our Install Base functionality uses the existing Snowflake MCP server:
 
-Do not change the work form, the processor, or the image lookup.
+* Old MCP server: AG_MCP_CUSTOMER_INSTALL_BASE
+* Old runtime mapping: SNOWFLAKE_MCP_AG_MCP_CUSTOMER_INSTALL_BASE
+* Old environment: sc_slcdoprj_stg
 
-Build Hca.Credentialing.Client. Report the review block for an existing license and for a new license, and list the seven fields in each.
+We are not receiving the expected or correct Install Base information from this integration.
+
+The business team has provided a new MCP server specifically for Install Base.
+
+We need to migrate the existing Install Base integration to this new MCP server, update the application configuration and routing, and verify that it returns the expected information for actual business questions.
+
+2. New MCP Server Details
+
+Use the following details from the business-provided configuration:
+
+* New MCP server name: SC_DB.SC_SLCDOPRJ_BR.AG_MCP_CUSTOMER_INSTALL_BASE_SDI
+* MCP server short name: AG_MCP_CUSTOMER_INSTALL_BASE_SDI
+* Environment/schema: sc_slcdoprj_br
+* Service account: SC_SLCDOPRJ_RPT_SVC
+* Endpoint: Use the exact endpoint provided in the business email.
+* PAT: Retrieve securely from the approved secret-management mechanism.
+
+Do not hardcode the PAT, credentials, or tokens anywhere in the source code, configuration files, prompts, or logs.
+
+The live connectivity probe has already reported:
+
+* Successful HTTP 200 response.
+* tools/list returned query_install_base.
+* A test query for UCSC-FAN-C220M6= returned Install Base information.
+
+Treat this as preliminary connectivity evidence, not proof of complete application integration or data correctness.
+
+3. Inspect the Existing Implementation
+
+Before making changes, inspect:
+
+* MCP configuration and environment variables.
+* MCP client initialization.
+* Server-name-to-runtime-URL mapping.
+* Authentication and token generation.
+* Tool discovery and registration.
+* Install Base skill definition.
+* Skill registry and capability mapping.
+* Main Agent routing.
+* Install Base sub-agent or execution handler.
+* Query parameter construction.
+* Result parsing and response synthesis.
+* Existing Install Base tests.
+
+Identify every place where the old MCP server is referenced.
+
+Produce a short mapping:
+
+Component	Existing implementation	Required implementation
+MCP server	Old Install Base server	New SDI Install Base server
+Runtime URL	Old staging mapping	New business-provided endpoint
+Authentication	Existing configuration	New service account/PAT configuration
+Tool discovery	Existing tool registry	Discover new server tools
+Install Base routing	Existing route	New MCP-backed execution
+
+4. Replace the Old MCP Integration
+
+Implement the migration.
+
+Requirements:
+
+1. Register the new MCP server using the exact business-provided server name and endpoint.
+2. Configure authentication using the approved service account and PAT.
+3. Use secure secret injection through the existing CAE secret-management mechanism.
+4. Discover the tools exposed by the new MCP server.
+5. Confirm that query_install_base is available.
+6. Route Install Base execution to the new server.
+7. Update the skill-to-tool mapping and parameter bindings as required by the new tool schema.
+8. Update error handling and response parsing if the new tool response structure differs.
+9. Remove the old endpoint from the active Install Base execution path.
+10. Keep the old integration available only as a documented rollback option if required by the deployment strategy.
+
+Do not assume that the old and new MCP servers have identical schemas or parameter names. Inspect the live tool schema and adapt the implementation accordingly.
+
+5. Update Agent Routing
+
+Ensure that the Main Agent and Install Base domain logic correctly route Install Base questions to the new MCP server.
+
+Examples:
+
+* Show the installed base for PID UCSC-FAN-C220M6=.
+* How many units of this product are installed?
+* Show the customer install base for this PID.
+* What is the installed quantity by year?
+* Show the cost trend for this installed base.
+* Give me the Install Base details for this product.
+* Show the installed base for a specific customer or product, where supported.
+
+Requirements:
+
+* Install Base questions must invoke the new MCP server.
+* Forecast questions must continue to use the existing Forecast integration.
+* RMA questions must continue to use the existing RMA integration.
+* A bare PID without sufficient context must not automatically trigger an incorrect operation.
+* Multi-turn follow-ups must preserve the selected domain and relevant parameters.
+* Do not introduce Install Base-specific routing rules into the generic Main Agent.
+* Keep domain-specific logic inside the Install Base skill/sub-agent.
+
+6. Validate Business Question Coverage
+
+This is a critical requirement.
+
+Do not stop after confirming HTTP 200 or successful tool discovery.
+
+Create a test matrix using real business questions.
+
+For every test:
+
+1. Submit the question through the actual application execution path.
+2. Verify that the new MCP server is called.
+3. Verify the selected MCP tool.
+4. Verify the parameters sent to the tool.
+5. Inspect the actual returned data.
+6. Verify that the response answers the question.
+7. Check that the response does not invent information.
+8. Compare the output against the expected business result or a trusted business-provided reference.
+
+Test the following categories:
+
+PID lookup
+
+* Install Base for a specific PID.
+* Install Base for a different PID.
+* Invalid or unknown PID.
+
+Quantity and aggregation
+
+* Total installed quantity.
+* Installed quantity by year.
+* Installed quantity by customer, if supported.
+
+Cost analysis
+
+* Install Base cost.
+* Cost trend across years.
+* Cost comparison, if supported.
+
+Follow-up questions
+
+* Show the Install Base for PID X.
+* What about its cost?
+* Show the same for another PID.
+* Break it down by year.
+
+Unsupported or ambiguous questions
+
+* Questions requiring unavailable filters.
+* Questions with missing PID.
+* Questions with unsupported dimensions.
+
+Do not claim that a question is supported unless the new MCP tool schema and returned data support it.
+
+7. Data Correctness Validation
+
+For each test, record:
+
+Field	Expected evidence
+User question	Original business question
+Selected domain	Install Base
+MCP server	New SDI Install Base server
+MCP tool	Actual discovered tool
+Parameters	Actual validated input
+MCP status	Success/failure
+Returned records	Actual result
+Answer correctness	Verified against expected data
+Missing information	Explicitly identified
+
+Pay particular attention to:
+
+* PID mapping.
+* Customer mapping.
+* Installed quantities.
+* Year aggregation.
+* Cost values.
+* Currency and units.
+* Empty results.
+* Missing or unsupported filters.
+
+Do not assume that successful tool execution means the business data is correct.
+
+If the tool returns incomplete or unexpected results, investigate the parameter mapping, tool contract and backend behavior. Do not compensate by fabricating data in the LLM response.
+
+8. Security and Production Configuration
+
+Verify:
+
+* PAT is stored in approved CAE secrets.
+* Credentials are never logged.
+* Tokens are refreshed or renewed according to the supported authentication mechanism.
+* The new endpoint is configured in the correct environment.
+* The service account has the necessary permissions.
+* Network connectivity is available from all runtime pods.
+* No development or staging endpoint is accidentally used in production.
+* All three CAE pods use the same intended MCP configuration.
+
+9. Regression Testing
+
+Ensure that the migration does not break:
+
+* Forecast queries.
+* RMA queries.
+* Existing multi-turn conversation handling.
+* Skill discovery.
+* MCP connection management.
+* Other registered MCP servers.
+* Main Agent routing.
+
+Add automated tests for the new MCP configuration, tool discovery, Install Base execution, response parsing and routing.
+
+10. Final Deliverables
+
+Provide:
+
+1. Old versus new MCP architecture.
+2. Exact files modified.
+3. Old server references removed from the active execution path.
+4. New endpoint and authentication configuration.
+5. Discovered tool names and schemas.
+6. Updated Install Base routing flow.
+7. Business-question test matrix.
+8. Actual MCP responses and validation results.
+9. Regression test results.
+10. CAE deployment changes required.
+11. Remaining issues or questions requiring the business/MCP team.
+
+Acceptance Criteria
+
+The migration is complete only when:
+
+* The application uses the new business-provided MCP server for Install Base.
+* The old Install Base server is no longer used in the active execution path.
+* Install Base questions route correctly.
+* The new MCP tool returns the expected data for representative business questions.
+* Returned values are validated against trusted business evidence.
+* Forecast and RMA functionality remain unaffected.
+* Authentication works securely in the deployed CAE environment.
+* All relevant automated tests pass.
+
+Start with repository inspection and a baseline test. Then implement the migration, execute real integration tests where credentials and connectivity are available, and report actual results without claiming unverified success.
