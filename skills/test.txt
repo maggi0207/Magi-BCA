@@ -1,17 +1,11 @@
-NPP save — do not persist attachment URLs. Do not commit.
+151292 — Disable the Demographic email when the existing practitioner already has one. Do not commit.
 
-Ashley: a saved NPP PAF JSON contains LicensePsvAttachmentUrl, SanctionsPsvAttachmentUrl, and NpiPsvAttachmentUrl. Each value is a DownloadPafAttachment URL with an access_token query string. The NPP save must stop writing those URL values into the form JSON. This did not cause the submit failure.
+NPP PAF for an existing practitioner. Verify Practitioner Information already shows a stored email as read-only. Demographic Work still allows that email to be changed.
 
-Clear the URLs on the copy that is serialized. Do not clear them on the object the open page is using, so the current screen keeps its download link.
+Quote the Email input on ManagePractitionerInformationTask. The NPP signal is the same one this task already uses for the NPP PAF.
 
-Set these to null on the saved NPP task:
-- LicensePsvAttachmentUrl
-- SanctionsPsvAttachmentUrl
-- NpiPsvAttachmentUrl
-- any attachment URL on an IncludedStateLicenses entry or a LicensePsvAttachments entry
+When the task is NPP and the practitioner email loaded from the existing record is non-blank, render Email as read-only text. Do not bind an input. Show the stored address.
 
-Keep every attachment Id and FileName. A file counts as uploaded from Id and FileName, not from the URL. When the page loads, build a new download URL from that Id and FileName. A reload still shows the file name and can download the file.
+When that loaded email is blank, leave the Demographic email editable. That is the path where the user typed an address on Verify. Begin PAF stays an editable email. Do not change Verify, ExtendedEmailAddress, or required-field rules.
 
-Do this only for the NPP task save. Do not change Begin PAF, Recruitment, or other PAF types. Do not change the download endpoint.
-
-Build the project that saves the PAF. Report the save method and the fields you clear.
+Build Hca.Credentialing.Client. Report the condition that switches Email to read-only.
