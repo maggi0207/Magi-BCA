@@ -1,25 +1,11 @@
-150099 — Begin NPP PAF must activate on Enter and Space. Do not commit.
+151292 — Disable the Demographic email box the same way Date of Birth is disabled. Do not commit.
 
-QA retest of the native <button> in PafQueueSearchCriteria.razor: Tab reaches Begin NPP PAF. Enter does not open the NPP practitioner search. Space does not either. Begin PAF, beside it, opens its search on both keys.
+Manage Demographic Information on an NPP PAF. Email shows info@posermd.com in a white box that can still be typed in. Date of Birth on the same form is a gray disabled text box.
 
-Quote both controls and the tooltip around Begin NPP PAF before editing. Also quote the rendered tabindex of that tooltip wrapper.
+Quote the Email input and the Date of Birth input on ManagePractitionerInformationTask before editing. The NPP signal is the one this task already uses.
 
-The native button is the wrong fix. Ant Tooltip adds tabindex="0" when the child is not an Ant Button. Tab then stops on that wrapper. Enter and Space hit the wrapper, and NavigateToStartNppPaf never runs. Begin PAF works because it is an Ant Button and the tooltip does not take that tab stop.
+When the task is NPP and the email loaded from the existing practitioner record is non-blank, keep the Email input and set it disabled the same way Date of Birth is disabled. The stored address stays visible. The user cannot type in it.
 
-Put Begin NPP PAF back on the same Ant Button Begin PAF uses. OnClick stays NavigateToStartNppPaf. HtmlType is button.
+When that loaded email is blank, leave the Email input enabled. That is the path where the address was typed on Verify. Begin PAF stays an enabled email box. Do not replace Email with plain text. Do not change Verify, Cell, Date of Birth, Degree, Category, NPI, ExtendedEmailAddress, or required-field rules.
 
-One tab stop only. Remove tabindex from the tooltip wrapper, the info icon, and any span around this button. The icon stays in the button (or tabindex="-1") so it is not its own stop. The tooltip still opens on hover and on focus of the button.
-
-The element that receives Tab must be the element that runs NavigateToStartNppPaf. On that element, KeyDown for Enter and for Space calls NavigateToStartNppPaf once. Do not preventDefault on Tab. Space must not scroll the page. A mouse click still calls the same method once.
-
-Check every way focus can reach this control:
-- Tab from Begin PAF onto Begin NPP PAF, then Enter
-- Tab onto it, then Space
-- Shift+Tab onto it, then Enter
-- Shift+Tab onto it, then Space
-- Same four with the tooltip already open
-- Mouse click
-
-Each of those opens the NPP practitioner search. Begin PAF, who sees the button, the tooltip text, and the route stay as they are.
-
-Build Hca.Credentialing.Client. Report the focused element, its tabindex, and the KeyDown handler.
+Build Hca.Credentialing.Client. Report the Disabled condition on the Email input.
