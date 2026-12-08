@@ -1,11 +1,13 @@
-151292 — Disable the Demographic email box the same way Date of Birth is disabled. Do not commit.
+NPP Save — a selected License PSV must count without its URL. Do not commit.
 
-Manage Demographic Information on an NPP PAF. Email shows info@posermd.com in a white box that can still be typed in. Date of Birth on the same form is a gray disabled text box.
+Save on the NPP state-license form shows Upload License PSV as TN_32048_License_PSV with the file selected. Save still toasts twice: "State license (TN, 32048): License PSV image is missing." Sanctions and NPI files on the same form are already selected.
 
-Quote the Email input and the Date of Birth input on ManagePractitionerInformationTask before editing. The NPP signal is the one this task already uses.
+Quote the method that builds "State license ({state}, {number}): License PSV image is missing." Quote how that method decides the image is present. The NPP signal is the one this form already uses.
 
-When the task is NPP and the email loaded from the existing practitioner record is non-blank, keep the Email input and set it disabled the same way Date of Birth is disabled. The stored address stays visible. The user cannot type in it.
+The attachment-URL change leaves LicensePsvAttachmentUrl, and any URL on IncludedStateLicenses or LicensePsvAttachments, null in the saved JSON. A null URL is not a missing file. This license has a PSV when its LicensePsvAttachments entry has a non-blank Id or FileName. TN_32048_License_PSV is that file. Save must accept it.
 
-When that loaded email is blank, leave the Email input enabled. That is the path where the address was typed on Verify. Begin PAF stays an enabled email box. Do not replace Email with plain text. Do not change Verify, Cell, Date of Birth, Degree, Category, NPI, ExtendedEmailAddress, or required-field rules.
+If the name is only on the screen and that license's attachment has no Id and no FileName, copy the selected file onto that license's LicensePsvAttachments entry before the check. Do not look up a different image type.
 
-Build Hca.Credentialing.Client. Report the Disabled condition on the Email input.
+Toast that sentence once per state and license number. Do not write the access_token URL back into the saved JSON. On load, rebuild the download URL from Id and FileName. Begin PAF stays unchanged.
+
+Build Hca.Credentialing.Client. Report the presence check and why the toast was firing twice.
