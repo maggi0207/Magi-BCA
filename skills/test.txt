@@ -1,13 +1,157 @@
-QA PAF 6578 — a blank Phone must not fail the new address insert. Do not commit.
+User Story: Monthly Add NPP Request Activity Report
+Title
+Generate and Distribute Monthly Add NPP Request Activity Report
 
-Add New Practitioner NPP 6578 failed at 2026-12-10 17:25:42 UTC. The exception, before "Paf processing failed for 6578", is:
+User Story
+As a Credentialing Operations Leader
 
-Cannot insert the value NULL into column 'Phone', table 'VISUALCACTUS.VisualCACTUS.Addresses'; column does not allow nulls. INSERT fails.
+I want a monthly report generated and automatically distributed
 
-An existing practitioner NPP does not insert a new Addresses row, and that submit succeeds. Do not change the existing-address path.
+So that leadership and reporting teams can monitor Add NPP request volume, CPC routing activity, and operational performance.
 
-Quote the new-address INSERT in the address operation (CrudAddress / the NPP create path) before editing. When Phone is blank, write an empty string instead of NULL. A Phone value that was entered still maps to the same PHONE column.
+Business Requirement
+The system shall generate a monthly Add NPP Activity Report summarizing activity for the previous calendar month.
 
-If that same INSERT passes Fax or Email as NULL, quote the column and use an empty string only when that column also rejects NULL. Do not change Address Line 1, City, State, ZIP Code, Country, or Address Type.
+The report shall be automatically generated and distributed on the 1st day of each month.
 
-Build the processor project. Report the parameter that was NULL and the value you send now.
+The report is intended to provide oversight and operational tracking of Add NPP request processing and routing activities.
+
+Report Schedule
+Requirement	Value
+Frequency	Monthly
+Run Date	1st day of each month
+Reporting Period	Previous calendar month
+Distribution Method	Automated Email Distribution
+Example
+Run Date: August 1
+
+Reporting Period: July 1 – July 31
+
+Report Metrics
+The report shall include the following metrics for the reporting period:
+
+Metric 1
+Total Number of Add NPP Requests Received
+
+Definition:
+
+Count of all Add NPP requests received during the reporting period.
+
+Metric 2
+Total Number of Add NPP Requests Routed to CPC
+
+Definition:
+
+Count of all Add NPP requests routed to CPC during the reporting period.
+
+Metric 3
+Percentage Routed to CPC
+
+Calculation:
+
+Percentage Routed to CPC =
+(Total Routed to CPC ÷ Total Requests Received) × 100
+
+Display as percentage rounded to two decimal places.
+
+Example:
+
+Received = 100
+
+Routed to CPC = 35
+
+Percentage = 35.00%
+
+Distribution Requirements
+The completed report shall be automatically distributed to the following distribution groups:
+
+Distribution List 1
+PARA.DL American SSC CPC FO MGMT
+
+Distribution List 2
+PARA Credential Reporting
+
+Acceptance Criteria
+Scenario 1 – Monthly Report Generation
+Given Add NPP request activity exists during the reporting period
+
+When the scheduled report executes on the 1st of the month
+
+Then a report is generated containing all required metrics.
+
+Scenario 2 – Previous Month Reporting
+Given the report runs on the 1st day of a month
+
+When the report is generated
+
+Then only activity from the previous calendar month is included.
+
+Scenario 3 – CPC Routing Count
+Given requests were routed to CPC during the reporting period
+
+When the report is generated
+
+Then the total routed count is displayed.
+
+Scenario 4 – CPC Routing Percentage Calculation
+Given requests were received and routed
+
+When the report is generated
+
+Then the percentage routed to CPC is correctly calculated.
+
+Scenario 5 – Automated Distribution
+Given the report is generated successfully
+
+When report processing completes
+
+Then the report is emailed to:
+
+PARA.DL American SSC CPC FO MGMT
+
+PARA Credential Reporting
+
+Scenario 6 – No Activity During Reporting Period
+Given no Add NPP requests were received during the reporting period
+
+When the report is generated
+
+Then the report displays:
+
+Total Requests Received = 0
+
+Total Routed to CPC = 0
+
+Percentage Routed to CPC = 0%
+
+And the report is still distributed.
+
+Exception Handling
+Report Generation Failure
+Failure details shall be logged.
+
+Notification shall be sent to the support team or reporting administrator.
+
+Email Distribution Failure
+Distribution errors shall be logged.
+
+Failed recipient groups shall be identified in the log.
+
+Data Extraction Failure
+Report generation shall terminate gracefully.
+
+Error details shall be captured for support review.
+
+Divide-by-Zero Handling
+If Total Requests Received = 0
+
+Percentage Routed to CPC shall display as 0%
+
+No calculation errors shall occur.
+
+Reporting Layout (Recommended)
+Metric	Value
+Reporting Period	MM/DD/YYYY – MM/DD/YYYY
+Total Add NPP Requests Received	###
+Total Add NPP Requests Routed to CPC	###
+Percentage Routed to CPC	##.##%
