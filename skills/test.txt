@@ -1,15 +1,13 @@
-NPP save — no attachment URL in the payload. Do not commit.
+QA — Add New Practitioner NPP fails after submit. Existing NPP succeeds. Do not commit.
 
-Ashley Knight confirmed: none of the saved NPP payload has an attachment URL. Every URL property is null. Id and FileName stay on each file.
+QA MSP Dashboard, 12/10/2026 about 11:25 AM. Add New Practitioner rows say "An error occurred during credentialing system update processing, there may be a delay while the error is resolved." User is HCP System User. An existing practitioner NPP submitted the same way completes.
 
-LicensePsvAttachmentUrl is already null. These still have a DownloadPafAttachment link with access_token:
+That sentence is the wrapper. Quote the inner exception for one of those Add New PAFs before editing. Read the history row above the wrapper and the processor log.
 
-- LicensePsvAttachments[].Attachment.ExternalUrl
-- SanctionsPsvAttachmentUrl
-- NpiPsvAttachmentUrl
+The split is Practitioner.IsNew. Existing uses UpdateFromExistingAsync. Add New uses UpdateFromNewAsync, then CrudPractitionerOperation INSERT. Do not change UpdateFromExistingAsync.
 
-On the copy that is serialized, set every attachment URL to null. Include ExternalUrl on LicensePsvAttachments, on SanctionsPsvAttachment, and on NpiPsvAttachment, plus any URL on an included license. Do not clear the URLs on the object the open page is using. On load, rebuild the download link from Id and FileName.
+UpdateFromNewAsync still calls CreateStandardCviRecordsAsync before the license write. The existing NPP path writes licenses first, then the CVI. If the inner exception is "No qualifying Anchor CVI found", a new provider has no anchor CVI. On the NPP new branch only, use the same license-then-CVI order as the existing NPP path, and do not require an anchor CVI the new provider cannot have.
 
-Keep every Id and FileName. Do not change the Add New Practitioner processor path. An existing practitioner submit already succeeds.
+If the inner exception is a provider INSERT failure instead, fix that INSERT only. Leave the existing branch as it is. Do not change Begin PAF or attachment URL fields.
 
-Build Hca.Credentialing.Client. Report each URL property you set to null.
+Build the processor project. Report the inner exception and the new-branch change.
