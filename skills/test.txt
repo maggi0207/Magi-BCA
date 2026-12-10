@@ -1,4 +1,5 @@
-exceptions
-| where timestamp between (datetime(2026-12-10) .. datetime(2026-12-11))
-| project timestamp, operation_Name, outerMessage, innermostMessage, type
-| order by timestamp desc
+union traces, exceptions
+| where timestamp between (datetime(2026-12-10 17:25:40) .. datetime(2026-12-10 17:26:10))
+| where message has "6578" or outerMessage has "6578" or tostring(customDimensions) has "6578"
+| project timestamp, itemType, message, outerMessage, severityLevel, details
+| order by timestamp asc
