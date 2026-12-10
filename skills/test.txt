@@ -1,86 +1,23 @@
-151719-NPP PAF | Remove Requiredness from State License Effective Date
+151719 — Effective Date is optional on the NPP State License card. Do not commit.
 
+NPP State License section on NppTaskForm, for an existing license and for a new license. Quote the Effective Date input, the required check, and the processor assignment that sends Effective Date into the license operation as the awarded date before editing. The NPP signal is the one this form and the NPP processor branch already use.
 
-User Story
-As an MSP user completing the State License task card, I want Effective Date to be optional so that I can complete the State License information when an effective date is not available.
+AC1. When Effective Date is blank, it is not marked required. Validation does not fail because it is blank.
 
-Acceptance Criteria
-AC1 - Effective Date is optional
-Given the user is completing the State License task card
-When Effective Date is blank
-Then Effective Date must not be displayed as a required field
-And the State License task must not fail validation because Effective Date is blank.
+AC2. With State, License Number, Status, Expiration Date, Field of Licensure, and License PSV valid, a blank Effective Date can save and complete the State License section.
 
-AC2 - License can be completed without Effective Date
-Given all other required State License information is valid
-When Effective Date is blank
-Then the user can save and complete the State License task.
+AC3. When a date is entered, keep the current format, the current valid-date behavior, and the current invalid-date validation, including the past-date message and the past-date Yes/No dialog. Requiredness is the only change. A blank value does not run those date checks.
 
-AC3 - Date validation remains when populated
-When Effective Date is entered:
+AC4. These stay required: State, License Number, Status, Expiration Date, Field of Licensure, License PSV.
 
-Existing date formatting must remain.
+AC5. The existing duplicate State + License Number check stays. It does not use Effective Date.
 
-Existing valid-date behavior must remain.
+AC6. A license submitted with a blank Effective Date must not fail downstream processing. The license operation accepts a null awarded date.
 
-Existing invalid-date validation must remain.
+AC7. The provider license record still stores State, License Number, Status, Expiration Date, and Field of Licensure. Effective/Awarded Date is null when the form value is blank. Existing license flags and PSV behavior stay unchanged.
 
-The change is to requiredness only.
+AC8. Do not change routing for PA processing, non-active license processing, expired or matured license processing, or CPC/CVI processing. A null awarded date must not create a CVI and must not change those branches.
 
-AC4 - Other State License required fields remain unchanged
-The following remain required:
+A license that already has an Effective Date still shows that date. The user may clear it. Begin PAF stays unchanged.
 
-State
-
-License Number
-
-Status
-
-Expiration Date
-
-Field of Licensure
-
-License PSV
-
-AC5 - Duplicate validation remains unchanged
-The existing duplicate State + License Number validation must continue to function.
-
-The current implementation explicitly checks for duplicate State License records and prevents duplicate creation.
-
-AC6 - State-license downstream processing remains functional
-A State License submitted without Effective Date must not cause downstream processing to fail.
-
-The downstream license operation must allow the Effective/Awarded Date value to be null.
-
-AC7 - sProvider record remains correct
-When Effective Date is blank:
-
-State remains populated.
-
-License Number remains populated.
-
-Status remains populated.
-
-Expiration Date remains populated.
-
-Field of Licensure remains populated.
-
-Effective/Awarded Date remains blank/null.
-
-Existing license flags and PSV behavior remain unchanged.
-
-The current downstream implementation passes the entered Effective Date into the license operation as the awarded date, so the enhancement must ensure a null value is handled safely.
-
-AC8 - No routing regression
-Removing Effective Date requiredness must not change existing routing behavior for:
-
-PA processing.
-
-Non-active license processing.
-
-Expired/matured license processing.
-
-CPC/CVI processing.
-
-The existing NPP routing logic must remain intact.
-
+Build Hca.Credentialing.Client and the processor project that writes the license. Report the required check you removed and the awarded-date assignment that now allows null.
