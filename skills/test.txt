@@ -1,1 +1,4 @@
-Ashley, can you share the Azure QA log link for the PAF processor? My Add New Practitioner NPP submitted today around 11:25 AM and the dashboard says "An error occurred during credentialing system update processing." An existing practitioner submit succeeded. I need the exception under that message.
+exceptions
+| where timestamp between (datetime(2026-12-10) .. datetime(2026-12-11))
+| project timestamp, operation_Name, outerMessage, innermostMessage, type
+| order by timestamp desc
