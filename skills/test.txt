@@ -1,73 +1,23 @@
-151718 — 
-User Story
-As an MSP user completing the Primary Address task card, I want Phone, Fax, and Email to be optional so that I can complete the address information when those contact details are not available.
+151718 — Phone, Fax, and Email are optional on the NPP Primary Address card. Do not commit.
 
-Acceptance Criteria
-AC1 - Phone is optional
-Given the user is completing the Primary Address task card
-When Phone is left blank
-Then Phone must not be displayed as a required field
-And the task must not fail validation because Phone is blank.
+NPP Manage Addresses, Primary Address only, on add and on edit. Quote PortalAddressModel.Phone ([Required] and ValidatePhone) and FaxOrEmailValidation for Primary/Credentialing addresses before editing. The NPP signal is the one Manage Addresses already uses.
 
-AC2 - Fax is optional
-Given the user is completing the Primary Address task card
-When Fax is left blank
-Then Fax must not be displayed as a required field
-And the task must not fail validation because Fax is blank.
+Do not remove [Required] or FaxOrEmailValidation from the shared model. Begin PAF and every non-NPP address keep the current requiredness. Bypass those checks only for an NPP Primary Address.
 
-AC3 - Email is optional
-Given the user is completing the Primary Address task card
-When Email is left blank
-Then Email must not be displayed as a required field
-And the task must not fail validation because Email is blank.
+AC1. A blank Phone is not marked required and does not fail validation.
 
-AC4 - All three fields may be blank
-Given the user is completing the Primary Address task card
-When Phone, Fax, and Email are all blank
-Then the Primary Address task can be saved/completed without a required-field validation error.
+AC2. A blank Fax is not marked required and does not fail validation.
 
-AC5 - Existing format validation remains
-When Phone, Fax, or Email is populated:
+AC3. A blank Email is not marked required and does not fail validation.
 
-Phone must continue to use the existing Phone validation.
+AC4. Phone, Fax, and Email may all be blank. The Primary Address card saves and completes with no required-field error. FaxOrEmailValidation must not demand a Fax or an Email in this NPP case.
 
-Fax must continue to use the existing Fax validation.
+AC5. A value that is entered keeps the existing validator. Phone uses ValidatePhone. Fax uses the existing Fax validation. Email uses the existing Email validation.
 
-Email must continue to use the existing Email validation.
+AC6. These stay required: Address Line 1, City, State, ZIP Code, Country, Address Type.
 
-Removing requiredness must not remove validation of values that are entered.
+AC7. A blank Phone, Fax, or Email still saves, and downstream processing does not fail. When a value is entered, it still maps to the same sProvider address field. Do not change those mappings.
 
-AC6 - Other Primary Address required fields remain unchanged
-The following requiredness remains unchanged:
+AC8. Do not change requiredness on Demographic, State License, or any non-NPP address.
 
-Address Line 1
-
-City
-
-State
-
-ZIP Code
-
-Country
-
-Address Type
-
-AC7 - sProvider integration remains unchanged
-When Phone, Fax, or Email is blank, the Primary Address must still save successfully and downstream processing must not fail.
-
-When values are provided, they must continue to map to the existing sProvider address fields.
-
-The current implementation maps Phone, Fax, and Email to the corresponding provider-address data elements, so this enhancement should not change those mappings.
-
-AC8 - No unrelated workflow regression
-Removing requiredness from the Primary Address task card must not unintentionally change requiredness behavior in unrelated task cards or workflows.
-
-Technical Context
-The current code applies [Required] and ValidatePhone to PortalAddressModel.Phone and uses FaxOrEmailValidation for Primary/Credentialing addresses.
-
-The implementation must update both:
-
-Required-field metadata/UI indicators.
-
-Validation logic that currently blocks completion.
-
+Build Hca.Credentialing.Client and the project that writes the provider address. Report the NPP condition that skips the Phone required check and FaxOrEmailValidation.
