@@ -1,1 +1,9 @@
-icensePsvAttachmentUrl is already null. Id and FileName are still on each file. Is the expectation that none of the payload has an attachment URL? Every URL property null, and only Id and FileName kept?
+QA 12/10/2026 — only Add New Practitioner fails after submit. Do not commit.
+
+MSP Dashboard, QA, Submitted, about 11:25 AM. Add New Practitioner NPP rows say "An error occurred during credentialing system update processing, there may be a delay while the error is resolved." User is HCP System User. An existing practitioner NPP submitted the same way completes. Do not change the existing-practitioner branch.
+
+That sentence is the wrapper. Quote the inner exception for one Add New Practitioner PAF from that time before editing. Read the history row above the wrapper and the processor log.
+
+Compare the NPP new-practitioner branch with the existing-practitioner branch that already succeeds. Fix only the step the new practitioner takes and the existing practitioner does not. Leave the existing branch as it is. Do not change Begin PAF or attachment URL fields.
+
+Build the processor project. Report the inner exception and the new-practitioner change.
