@@ -1,34 +1,86 @@
-Laura’s comment is the decision. Sattu’s note is a question, and the Georgia file on that screen is the existing license image, not a new MSP upload.
-
-What Laura decided
-
-Do not pre-populate Upload License PSV. Checking Georgia 065491 must not fill GA_065491_License_PSV. The MSP attaches a new License PSV. State, dates, license number, status, and Field of Licensure still come from the license.
-
-What Sattu is asking you
-
-Sattu thinks that file is stored and pulled back by a stored procedure, and asks whether the name has to match the image-name standard. It does not. The NPP form loads the existing CACTUS license image with GetImagesByImageTypeAsync and shows it on the upload control. GA_065491_License_PSV is that prefilled image. It is not a new file the MSP attached, and it is not a name the MSP has to follow.
-
-You can reply with this:
-
-Laura, we will stop pre-populating the license image. Upload License PSV stays empty until the MSP attaches a new file. The other license fields still fill from the selected license.
-Sattu, GA_065491_License_PSV is the existing license image the form is displaying. It is loaded from CACTUS with GetImagesByImageType for that provider license. It is not a new MSP upload and it is not returned from a naming stored procedure. After this change, that name will no longer appear until the MSP attaches a new image.
-The office prompt from the previous message is the change to paste. Do not commit.
-
-give updated prompt
-
-Laura’s comment is the rule: do not show the existing license image. GA_065491_License_PSV comes off the license already on file, so the upload stays empty until the MSP attaches a new file. Paste this on the office repo. Do not commit.
+151719-NPP PAF | Remove Requiredness from State License Effective Date
 
 
-151477 — Do not pre-populate a license image. Do not commit.
-Laura Avila on 149998: do not pre-populate any image information. A new image performed by the MSP must be attached. Sattu's note describes the current behavior and asks about the file name. Do not keep that behavior, and do not rename the prefilled file to meet a naming standard.
-Repro: NPP, provider NPI 1871702175. Check existing license GA | 065491. State, Effective Date, License Number, Status, Expiration Date, and Field of Licensure fill from that license. Upload License PSV must not show GA_065491_License_PSV.
-Quote the image load in NppTaskForm.razor.cs (GetImagesByImageTypeAsync for the provider license) and the code that copies that image onto the license's LicensePsvAttachments entry when the checkbox is selected.
-Stop that copy. Checking an existing license still fills the six license fields. Upload License PSV stays empty. Do not call GetImagesByImageTypeAsync to fill that control. Do not display D2B50K69Z8 or LICMIMG001. GA_065491_License_PSV is the existing image, so it does not count as the MSP's file.
-A file the MSP uploads on this PAF still shows, saves, and reloads for that license. Save still requires that file. If Sanctions or NPI is also filled from an existing CACTUS image on open, stop that copy too. A file the MSP already attached on this PAF still reloads. Begin PAF stays unchanged.
-Build Hca.Credentialing.Client. Report the copy you removed.
-This version of Cursor stops working on January 14, 2027. Update to keep using Cursor.
+User Story
+As an MSP user completing the State License task card, I want Effective Date to be optional so that I can complete the State License information when an effective date is not available.
 
+Acceptance Criteria
+AC1 - Effective Date is optional
+Given the user is completing the State License task card
+When Effective Date is blank
+Then Effective Date must not be displayed as a required field
+And the State License task must not fail validation because Effective Date is blank.
 
+AC2 - License can be completed without Effective Date
+Given all other required State License information is valid
+When Effective Date is blank
+Then the user can save and complete the State License task.
 
-Agent
-Grok 4.7 High Fast​​
+AC3 - Date validation remains when populated
+When Effective Date is entered:
+
+Existing date formatting must remain.
+
+Existing valid-date behavior must remain.
+
+Existing invalid-date validation must remain.
+
+The change is to requiredness only.
+
+AC4 - Other State License required fields remain unchanged
+The following remain required:
+
+State
+
+License Number
+
+Status
+
+Expiration Date
+
+Field of Licensure
+
+License PSV
+
+AC5 - Duplicate validation remains unchanged
+The existing duplicate State + License Number validation must continue to function.
+
+The current implementation explicitly checks for duplicate State License records and prevents duplicate creation.
+
+AC6 - State-license downstream processing remains functional
+A State License submitted without Effective Date must not cause downstream processing to fail.
+
+The downstream license operation must allow the Effective/Awarded Date value to be null.
+
+AC7 - sProvider record remains correct
+When Effective Date is blank:
+
+State remains populated.
+
+License Number remains populated.
+
+Status remains populated.
+
+Expiration Date remains populated.
+
+Field of Licensure remains populated.
+
+Effective/Awarded Date remains blank/null.
+
+Existing license flags and PSV behavior remain unchanged.
+
+The current downstream implementation passes the entered Effective Date into the license operation as the awarded date, so the enhancement must ensure a null value is handled safely.
+
+AC8 - No routing regression
+Removing Effective Date requiredness must not change existing routing behavior for:
+
+PA processing.
+
+Non-active license processing.
+
+Expired/matured license processing.
+
+CPC/CVI processing.
+
+The existing NPP routing logic must remain intact.
+
