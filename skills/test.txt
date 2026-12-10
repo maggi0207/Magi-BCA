@@ -1,5 +1,13 @@
-union traces, exceptions
-| where timestamp between (datetime(2026-12-10 17:25:40) .. datetime(2026-12-10 17:26:10))
-| where message has "6578" or outerMessage has "6578" or tostring(customDimensions) has "6578"
-| project timestamp, itemType, message, outerMessage, severityLevel, details
-| order by timestamp asc
+QA PAF 6578 — a blank Phone must not fail the new address insert. Do not commit.
+
+Add New Practitioner NPP 6578 failed at 2026-12-10 17:25:42 UTC. The exception, before "Paf processing failed for 6578", is:
+
+Cannot insert the value NULL into column 'Phone', table 'VISUALCACTUS.VisualCACTUS.Addresses'; column does not allow nulls. INSERT fails.
+
+An existing practitioner NPP does not insert a new Addresses row, and that submit succeeds. Do not change the existing-address path.
+
+Quote the new-address INSERT in the address operation (CrudAddress / the NPP create path) before editing. When Phone is blank, write an empty string instead of NULL. A Phone value that was entered still maps to the same PHONE column.
+
+If that same INSERT passes Fax or Email as NULL, quote the column and use an empty string only when that column also rejects NULL. Do not change Address Line 1, City, State, ZIP Code, Country, or Address Type.
+
+Build the processor project. Report the parameter that was NULL and the value you send now.
