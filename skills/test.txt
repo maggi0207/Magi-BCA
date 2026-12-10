@@ -1,9 +1,15 @@
-QA 12/10/2026 — only Add New Practitioner fails after submit. Do not commit.
+NPP save — no attachment URL in the payload. Do not commit.
 
-MSP Dashboard, QA, Submitted, about 11:25 AM. Add New Practitioner NPP rows say "An error occurred during credentialing system update processing, there may be a delay while the error is resolved." User is HCP System User. An existing practitioner NPP submitted the same way completes. Do not change the existing-practitioner branch.
+Ashley Knight confirmed: none of the saved NPP payload has an attachment URL. Every URL property is null. Id and FileName stay on each file.
 
-That sentence is the wrapper. Quote the inner exception for one Add New Practitioner PAF from that time before editing. Read the history row above the wrapper and the processor log.
+LicensePsvAttachmentUrl is already null. These still have a DownloadPafAttachment link with access_token:
 
-Compare the NPP new-practitioner branch with the existing-practitioner branch that already succeeds. Fix only the step the new practitioner takes and the existing practitioner does not. Leave the existing branch as it is. Do not change Begin PAF or attachment URL fields.
+- LicensePsvAttachments[].Attachment.ExternalUrl
+- SanctionsPsvAttachmentUrl
+- NpiPsvAttachmentUrl
 
-Build the processor project. Report the inner exception and the new-practitioner change.
+On the copy that is serialized, set every attachment URL to null. Include ExternalUrl on LicensePsvAttachments, on SanctionsPsvAttachment, and on NpiPsvAttachment, plus any URL on an included license. Do not clear the URLs on the object the open page is using. On load, rebuild the download link from Id and FileName.
+
+Keep every Id and FileName. Do not change the Add New Practitioner processor path. An existing practitioner submit already succeeds.
+
+Build Hca.Credentialing.Client. Report each URL property you set to null.
