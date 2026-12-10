@@ -1,23 +1,73 @@
-151719 — Effective Date is optional on the NPP State License card. Do not commit.
+151718 — 
+User Story
+As an MSP user completing the Primary Address task card, I want Phone, Fax, and Email to be optional so that I can complete the address information when those contact details are not available.
 
-NPP State License section on NppTaskForm, for an existing license and for a new license. Quote the Effective Date input, the required check, and the processor assignment that sends Effective Date into the license operation as the awarded date before editing. The NPP signal is the one this form and the NPP processor branch already use.
+Acceptance Criteria
+AC1 - Phone is optional
+Given the user is completing the Primary Address task card
+When Phone is left blank
+Then Phone must not be displayed as a required field
+And the task must not fail validation because Phone is blank.
 
-AC1. When Effective Date is blank, it is not marked required. Validation does not fail because it is blank.
+AC2 - Fax is optional
+Given the user is completing the Primary Address task card
+When Fax is left blank
+Then Fax must not be displayed as a required field
+And the task must not fail validation because Fax is blank.
 
-AC2. With State, License Number, Status, Expiration Date, Field of Licensure, and License PSV valid, a blank Effective Date can save and complete the State License section.
+AC3 - Email is optional
+Given the user is completing the Primary Address task card
+When Email is left blank
+Then Email must not be displayed as a required field
+And the task must not fail validation because Email is blank.
 
-AC3. When a date is entered, keep the current format, the current valid-date behavior, and the current invalid-date validation, including the past-date message and the past-date Yes/No dialog. Requiredness is the only change. A blank value does not run those date checks.
+AC4 - All three fields may be blank
+Given the user is completing the Primary Address task card
+When Phone, Fax, and Email are all blank
+Then the Primary Address task can be saved/completed without a required-field validation error.
 
-AC4. These stay required: State, License Number, Status, Expiration Date, Field of Licensure, License PSV.
+AC5 - Existing format validation remains
+When Phone, Fax, or Email is populated:
 
-AC5. The existing duplicate State + License Number check stays. It does not use Effective Date.
+Phone must continue to use the existing Phone validation.
 
-AC6. A license submitted with a blank Effective Date must not fail downstream processing. The license operation accepts a null awarded date.
+Fax must continue to use the existing Fax validation.
 
-AC7. The provider license record still stores State, License Number, Status, Expiration Date, and Field of Licensure. Effective/Awarded Date is null when the form value is blank. Existing license flags and PSV behavior stay unchanged.
+Email must continue to use the existing Email validation.
 
-AC8. Do not change routing for PA processing, non-active license processing, expired or matured license processing, or CPC/CVI processing. A null awarded date must not create a CVI and must not change those branches.
+Removing requiredness must not remove validation of values that are entered.
 
-A license that already has an Effective Date still shows that date. The user may clear it. Begin PAF stays unchanged.
+AC6 - Other Primary Address required fields remain unchanged
+The following requiredness remains unchanged:
 
-Build Hca.Credentialing.Client and the processor project that writes the license. Report the required check you removed and the awarded-date assignment that now allows null.
+Address Line 1
+
+City
+
+State
+
+ZIP Code
+
+Country
+
+Address Type
+
+AC7 - sProvider integration remains unchanged
+When Phone, Fax, or Email is blank, the Primary Address must still save successfully and downstream processing must not fail.
+
+When values are provided, they must continue to map to the existing sProvider address fields.
+
+The current implementation maps Phone, Fax, and Email to the corresponding provider-address data elements, so this enhancement should not change those mappings.
+
+AC8 - No unrelated workflow regression
+Removing requiredness from the Primary Address task card must not unintentionally change requiredness behavior in unrelated task cards or workflows.
+
+Technical Context
+The current code applies [Required] and ValidatePhone to PortalAddressModel.Phone and uses FaxOrEmailValidation for Primary/Credentialing addresses.
+
+The implementation must update both:
+
+Required-field metadata/UI indicators.
+
+Validation logic that currently blocks completion.
+
