@@ -1,157 +1,67 @@
-User Story: Monthly Add NPP Request Activity Report
-Title
-Generate and Distribute Monthly Add NPP Request Activity Report
+# Angular Security Upgrade – FARM Application Analysis
 
-User Story
-As a Credentialing Operations Leader
+Act as a Senior Angular Architect and Application Security Engineer.
 
-I want a monthly report generated and automatically distributed
+I need you to analyse the FARM application against the Jira task **FOREP-2787 – FARM: Audit finding Upgrade Angular**.
 
-So that leadership and reporting teams can monitor Add NPP request volume, CPC routing activity, and operational performance.
+## Objective
+Identify the safest upgrade path to address all three Angular security findings while preserving existing application functionality.
 
-Business Requirement
-The system shall generate a monthly Add NPP Activity Report summarizing activity for the previous calendar month.
+## Security Findings
 
-The report shall be automatically generated and distributed on the 1st day of each month.
+1. **SSR Hydration vulnerability**
+   - Related to `provideClientHydration()` and SSR state serialization.
+   - Patched versions mentioned in Jira: 20.3.25, 21.2.17 and 22.0.1.
 
-The report is intended to provide oversight and operational tracking of Add NPP request processing and routing activities.
+2. **Denial of Service vulnerability**
+   - Related to `@angular/common` and `formatNumber()`.
+   - Impacts `DecimalPipe`, `PercentPipe` and `CurrencyPipe`.
+   - Patched versions mentioned in Jira: 19.2.23, 20.3.22, 21.2.15 and 22.0.0-rc.2.
 
-Report Schedule
-Requirement	Value
-Frequency	Monthly
-Run Date	1st day of each month
-Reporting Period	Previous calendar month
-Distribution Method	Automated Email Distribution
-Example
-Run Date: August 1
+3. **HTTP Transfer Cache vulnerability**
+   - Related to Angular SSR `HttpTransferCache` and cache key generation.
+   - Patched versions mentioned in Jira: 20.3.25, 21.2.17 and 22.0.1.
 
-Reporting Period: July 1 – July 31
+Jira requirement: Upgrade to the highest compatible Angular version possible, with at least Angular 21.2.17, without breaking existing functionality.
 
-Report Metrics
-The report shall include the following metrics for the reporting period:
+## Analysis Instructions
 
-Metric 1
-Total Number of Add NPP Requests Received
+Perform a comprehensive, READ-ONLY analysis of the repository.
 
-Definition:
+1. Inspect `package.json`, lock files, `angular.json`, TypeScript configuration and relevant build configuration.
+2. Identify the current Angular version and all installed Angular framework, CLI, compiler and related packages.
+3. Identify Node.js, TypeScript and RxJS versions and their compatibility requirements.
+4. Check whether the application uses SSR, hydration, `provideClientHydration()`, `HttpTransferCache` or affected number-formatting pipes.
+5. Identify third-party Angular libraries and dependencies that could introduce upgrade compatibility issues.
+6. Review existing build scripts, test scripts and CI/CD configuration.
+7. Verify the security findings and patched versions against authoritative Angular security advisories. Do not assume the Jira-listed versions are sufficient for every Angular release line.
+8. Evaluate the safest possible Angular upgrade target. Consider the existing application architecture, dependency compatibility and supported upgrade paths.
+9. Identify potential breaking changes, deprecated APIs and migration requirements.
+10. Assess the regression risks associated with upgrading.
 
-Count of all Add NPP requests received during the reporting period.
+## Expected Output
 
-Metric 2
-Total Number of Add NPP Requests Routed to CPC
+Provide a structured analysis report containing:
 
-Definition:
+1. **Current Application Baseline:** Angular version, Node.js, TypeScript, RxJS and package manager.
+2. **Security Assessment:** Each vulnerability, affected component, installed version and whether the current version is vulnerable.
+3. **Recommended Upgrade Target:** Recommended Angular version and justification.
+4. **Dependency Compatibility:** Packages that need upgrades or may introduce conflicts.
+5. **Breaking Changes:** Potential application-level changes and migration risks.
+6. **Upgrade Strategy:** Step-by-step proposed implementation plan.
+7. **Validation Plan:** Required builds, unit tests, integration tests and regression checks.
+8. **Risk Assessment:** High, medium and low-risk areas.
+9. **Jira Acceptance Criteria:** Specific evidence required to consider FOREP-2787 complete.
 
-Count of all Add NPP requests routed to CPC during the reporting period.
+## Important Constraints
 
-Metric 3
-Percentage Routed to CPC
+- DO NOT modify any source files.
+- DO NOT update dependencies or package versions.
+- DO NOT run automatic Angular migrations.
+- DO NOT install or uninstall packages.
+- DO NOT make assumptions about the existing application.
+- Support findings with actual repository file paths and package versions.
+- Clearly distinguish verified facts, potential risks and recommendations.
+- If an upgrade target cannot be safely determined, explain what additional information is needed.
 
-Calculation:
-
-Percentage Routed to CPC =
-(Total Routed to CPC ÷ Total Requests Received) × 100
-
-Display as percentage rounded to two decimal places.
-
-Example:
-
-Received = 100
-
-Routed to CPC = 35
-
-Percentage = 35.00%
-
-Distribution Requirements
-The completed report shall be automatically distributed to the following distribution groups:
-
-Distribution List 1
-PARA.DL American SSC CPC FO MGMT
-
-Distribution List 2
-PARA Credential Reporting
-
-Acceptance Criteria
-Scenario 1 – Monthly Report Generation
-Given Add NPP request activity exists during the reporting period
-
-When the scheduled report executes on the 1st of the month
-
-Then a report is generated containing all required metrics.
-
-Scenario 2 – Previous Month Reporting
-Given the report runs on the 1st day of a month
-
-When the report is generated
-
-Then only activity from the previous calendar month is included.
-
-Scenario 3 – CPC Routing Count
-Given requests were routed to CPC during the reporting period
-
-When the report is generated
-
-Then the total routed count is displayed.
-
-Scenario 4 – CPC Routing Percentage Calculation
-Given requests were received and routed
-
-When the report is generated
-
-Then the percentage routed to CPC is correctly calculated.
-
-Scenario 5 – Automated Distribution
-Given the report is generated successfully
-
-When report processing completes
-
-Then the report is emailed to:
-
-PARA.DL American SSC CPC FO MGMT
-
-PARA Credential Reporting
-
-Scenario 6 – No Activity During Reporting Period
-Given no Add NPP requests were received during the reporting period
-
-When the report is generated
-
-Then the report displays:
-
-Total Requests Received = 0
-
-Total Routed to CPC = 0
-
-Percentage Routed to CPC = 0%
-
-And the report is still distributed.
-
-Exception Handling
-Report Generation Failure
-Failure details shall be logged.
-
-Notification shall be sent to the support team or reporting administrator.
-
-Email Distribution Failure
-Distribution errors shall be logged.
-
-Failed recipient groups shall be identified in the log.
-
-Data Extraction Failure
-Report generation shall terminate gracefully.
-
-Error details shall be captured for support review.
-
-Divide-by-Zero Handling
-If Total Requests Received = 0
-
-Percentage Routed to CPC shall display as 0%
-
-No calculation errors shall occur.
-
-Reporting Layout (Recommended)
-Metric	Value
-Reporting Period	MM/DD/YYYY – MM/DD/YYYY
-Total Add NPP Requests Received	###
-Total Add NPP Requests Routed to CPC	###
-Percentage Routed to CPC	##.##%
+**Final instruction:** Complete the analysis first. Present the findings and recommended upgrade plan. Wait for my approval before implementing any changes.
