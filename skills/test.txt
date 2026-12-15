@@ -1,67 +1,303 @@
-# Angular Security Upgrade – FARM Application Analysis
+ADO Bug - Production
+Title
+[PROD] ADD NPP PAF Creates/Updates Entity Assignment for Incorrect Facility
 
-Act as a Senior Angular Architect and Application Security Engineer.
+Issue Type
+Bug
 
-I need you to analyse the FARM application against the Jira task **FOREP-2787 – FARM: Audit finding Upgrade Angular**.
+Area
+HCP - ADD NPP to Facility
+PAF Processing
+sProvider Integration
+Entity Assignment
 
-## Objective
-Identify the safest upgrade path to address all three Angular security findings while preserving existing application functionality.
+Severity
+High
 
-## Security Findings
+Priority
+High
 
-1. **SSR Hydration vulnerability**
-   - Related to `provideClientHydration()` and SSR state serialization.
-   - Patched versions mentioned in Jira: 20.3.25, 21.2.17 and 22.0.1.
+Production Incident
+An ADD NPP to Facility PAF was submitted through HCP for the following practitioner:
 
-2. **Denial of Service vulnerability**
-   - Related to `@angular/common` and `formatNumber()`.
-   - Impacts `DecimalPipe`, `PercentPipe` and `CurrencyPipe`.
-   - Patched versions mentioned in Jira: 19.2.23, 20.3.22, 21.2.15 and 22.0.0-rc.2.
+Practitioner: Sara Eunice Benitez, MD
+Provider ID: H1000098057
+PAF Form ID: 327894
+PAF Type: NPP PAF
+Submission Date: 12/15/2026 12:04 PM
 
-3. **HTTP Transfer Cache vulnerability**
-   - Related to Angular SSR `HttpTransferCache` and cache key generation.
-   - Patched versions mentioned in Jira: 20.3.25, 21.2.17 and 22.0.1.
+The PAF was submitted for:
 
-Jira requirement: Upgrade to the highest compatible Angular version possible, with at least Angular 21.2.17, without breaking existing functionality.
+Texas Orthopedic Hospital
 
-## Analysis Instructions
+However, the practitioner was not added to Texas Orthopedic Hospital in sProvider.
 
-Perform a comprehensive, READ-ONLY analysis of the repository.
 
-1. Inspect `package.json`, lock files, `angular.json`, TypeScript configuration and relevant build configuration.
-2. Identify the current Angular version and all installed Angular framework, CLI, compiler and related packages.
-3. Identify Node.js, TypeScript and RxJS versions and their compatibility requirements.
-4. Check whether the application uses SSR, hydration, `provideClientHydration()`, `HttpTransferCache` or affected number-formatting pipes.
-5. Identify third-party Angular libraries and dependencies that could introduce upgrade compatibility issues.
-6. Review existing build scripts, test scripts and CI/CD configuration.
-7. Verify the security findings and patched versions against authoritative Angular security advisories. Do not assume the Jira-listed versions are sufficient for every Angular release line.
-8. Evaluate the safest possible Angular upgrade target. Consider the existing application architecture, dependency compatibility and supported upgrade paths.
-9. Identify potential breaking changes, deprecated APIs and migration requirements.
-10. Assess the regression risks associated with upgrading.
 
-## Expected Output
+Business Impact
+The ADD NPP submission did not establish the practitioner relationship with the facility selected by the MSP.
 
-Provide a structured analysis report containing:
+This can result in:
 
-1. **Current Application Baseline:** Angular version, Node.js, TypeScript, RxJS and package manager.
-2. **Security Assessment:** Each vulnerability, affected component, installed version and whether the current version is vulnerable.
-3. **Recommended Upgrade Target:** Recommended Angular version and justification.
-4. **Dependency Compatibility:** Packages that need upgrades or may introduce conflicts.
-5. **Breaking Changes:** Potential application-level changes and migration risks.
-6. **Upgrade Strategy:** Step-by-step proposed implementation plan.
-7. **Validation Plan:** Required builds, unit tests, integration tests and regression checks.
-8. **Risk Assessment:** High, medium and low-risk areas.
-9. **Jira Acceptance Criteria:** Specific evidence required to consider FOREP-2787 complete.
+Practitioner not being associated with the facility.
 
-## Important Constraints
+Facility-level NPP status being incorrect.
 
-- DO NOT modify any source files.
-- DO NOT update dependencies or package versions.
-- DO NOT run automatic Angular migrations.
-- DO NOT install or uninstall packages.
-- DO NOT make assumptions about the existing application.
-- Support findings with actual repository file paths and package versions.
-- Clearly distinguish verified facts, potential risks and recommendations.
-- If an upgrade target cannot be safely determined, explain what additional information is needed.
+HCP and sProvider representing different facility relationships.
 
-**Final instruction:** Complete the analysis first. Present the findings and recommended upgrade plan. Wait for my approval before implementing any changes.
+Downstream users seeing an incorrect Entity Assignment.
+
+Incorrect provider/facility data being used operationally.
+
+Steps to Reproduce
+Log in to HCP.
+
+Start an ADD NPP to Facility PAF.
+
+Select the applicable practitioner.
+
+Select a facility on the PAF.
+
+Complete and submit the PAF.
+
+Open the practitioner in sProvider.
+
+Review the Entity Assignments.
+
+Compare the Entity Assignment facility to the facility selected on the PAF.
+
+Actual Result
+For production PAF 327894:
+
+HCP PAF Facility
+
+Texas Orthopedic Hospital
+
+sProvider Entity Assignment
+
+None
+
+sProvider Status
+
+None
+
+The expected Entity Assignment and status for Texas Orthopedic Hospital is not present
+
+Expected Result
+The Entity Assignment created or updated by an ADD NPP PAF must correspond to the facility selected on the PAF.
+
+For this incident:
+
+HCP Selected Facility
+
+Texas Orthopedic Hospital
+
+Expected sProvider Entity
+
+Texas Orthopedic Hospital
+
+Expected Status
+
+NPP - Active, when the Entity Assignment status meets the NPP activation rules.
+
+The requirements explicitly state that the Entity Assignment is for the facility selected by the MSP on the PAF.
+
+Codebase Expected Behavior
+The downstream NPP processing code creates the Entity Assignment using the facilities stored on the PAF.
+
+The processor loops through:
+
+pafDataContext.Paf.SelectedFacilities
+
+and passes:
+
+EntityKey = facility.FacilityKey
+
+to CrudEntityAssignmentOperation.
+
+Therefore, the expected data flow is:
+
+HCP Facility Selection
+→ PAF.SelectedFacilities
+→ facility.FacilityKey
+→ CrudEntityAssignmentOperation.EntityKey
+→ sProvider ENTITYASSIGNMENTS.ENTITY_K
+
+The production issue indicates that this expected facility relationship is not being preserved or applied correctly.
+
+Entity Assignment Rules
+For an NPP PAF, the Entity Assignment status resolves to NPP - Active when the existing status is:
+
+Blank
+
+None/N/A
+
+Inactive
+
+NPP - Inactive
+
+NPP - Suspend
+
+The NPP Active status RTK is:
+
+M67G0Q3AIP
+
+The implementation intentionally preserves other existing statuses rather than overwriting them.
+
+The NPP Entity Assignment also uses the NPP-specific internal web-publish status:
+
+RECFLT_INT
+
+
+Acceptance Criteria
+AC1 - Selected facility is preserved
+Given an ADD NPP PAF has a selected facility
+When the PAF is submitted and processed
+Then the selected facility must be preserved through downstream processing.
+
+AC2 - Entity Assignment uses selected facility
+Given an ADD NPP PAF is submitted for a facility
+When the downstream Entity Assignment is created or updated
+Then ENTITYASSIGNMENTS.ENTITY_K must correspond to the facility selected on the PAF.
+
+AC3 - No unrelated facility assignment
+The system must not create or update the ADD NPP Entity Assignment against an unrelated facility.
+
+For the production incident:
+
+Texas Orthopedic Hospital must not result in an Entity Assignment for HCA Houston Healthcare Pearland.
+
+AC4 - Correct practitioner
+The Entity Assignment must reference the practitioner associated with the submitted PAF.
+
+For this incident:
+
+Provider: H1000098057
+
+AC5 - Correct NPP status
+When the existing status is eligible for NPP activation, the Entity Assignment must be set to:
+
+NPP - Active
+
+RTK:
+
+M67G0Q3AIP
+
+AC6 - Existing non-eligible status is preserved
+If an existing Entity Assignment has a status outside the NPP activation-eligible statuses, the ADD NPP processing must not overwrite that status.
+
+AC7 - Multiple selected facilities
+If the PAF contains multiple selected facilities, the system must process the Entity Assignment against the correct facility for each selected facility.
+
+AC8 - sProvider data matches HCP
+After processing completes, the facility relationship in sProvider must match the facility displayed on the submitted HCP PAF.
+
+AC9 - Auditability
+The resulting Entity Assignment update must be auditable and traceable back to the submitted ADD NPP PAF.
+
+AC10 - Regression
+Existing ADD NPP processing must continue to:
+
+Create the Entity Assignment for the selected facility.
+
+Apply NPP - Active when appropriate.
+
+Preserve non-eligible existing statuses.
+
+Use the existing NPP Entity Assignment security/web-publish behavior.
+
+Process the correct practitioner/facility relationship.
+
+Investigation Points
+Development should investigate the following areas for PAF 327894:
+
+1. PAF Facility Selection
+Confirm the facility stored in:
+
+Paf.SelectedFacilities
+
+for Form ID 327894.
+
+Expected:
+
+Texas Orthopedic Hospital
+
+2. Facility Reload
+Confirm that the facility remains Texas Orthopedic Hospital after the PAF is reloaded during submission processing.
+
+The NPP submission flow reloads the practitioner and task/facility information before completing the auto-accepted submission.
+
+3. Entity Assignment Operation
+Trace the values passed into:
+
+CrudEntityAssignmentOperation
+
+Specifically verify:
+
+EntityKey
+
+Expected:
+
+Texas Orthopedic Hospital FacilityKey
+
+5. Facility-to-Entity Mapping
+Confirm that the facility key in HCP correctly maps to the expected sProvider Entity ID.
+
+6. Processing Persistence
+Confirm that the selected facility is not being lost, replaced, or transformed between:
+
+HCP PAF submission → PAF persistence → PAF reload → NPP processing → Entity Assignment creation/update.
+
+Production Evidence
+Practitioner
+
+Sara Eunice Benitez, MD
+H1000098057
+
+PAF
+
+327894
+
+HCP Selected Facility
+
+Texas Orthopedic Hospital
+
+sProvider Observed Entity
+
+HCA Houston Healthcare Pearland
+
+sProvider Status
+
+NPP - Active
+
+Production Date
+
+December 15, 2026
+
+Evidence Provided
+
+HCP PAF screenshot showing Texas Orthopedic Hospital.
+
+sProvider screenshot showing HCA Houston Healthcare Pearland / NPP - Active.
+
+Definition of Done
+Root cause identified.
+
+Incorrect facility assignment issue reproduced or confirmed through code/data tracing.
+
+Selected HCP facility is preserved through processing.
+
+Entity Assignment is created/updated for the selected facility.
+
+Incorrect unrelated facility is not assigned.
+
+NPP - Active status behavior remains correct.
+
+Existing Entity Assignment status protections remain intact.
+
+Automated regression coverage is added or updated.
+
+QA validates the corrected facility relationship.
+
+Production incident is validated with the affected provider or equivalent test data.
+
