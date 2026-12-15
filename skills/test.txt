@@ -1,13 +1,12 @@
-Updated the existing-provider NPP path so a completed, auto-accepted NPP creates the CVI and processes each selected facility even when no special license/VA-PA trigger is present. The call added is in `CactusUpdater.cs`:
+Commit only the 152302 existing-provider CVI change. Do not push.
 
-```csharp
-if (NppAutoAcceptProcessingRules.ShouldCreateNppCvi(paf))
-{
-    await CreateStandardCviRecordsAsync(pafDataContext, cactusAuditContext, cactusTransaction, paf,
-        practitionerKey, updateResult, portalClient, nppCviTrigger: nppCviTrigger);
-}
-```
+Stage only CactusUpdater.cs, NppAutoAcceptProcessingRules.cs, and NppAutoAcceptProcessingTests.cs. An existing auto-accepted NPP now creates the CVI and the entity assignment for each selected facility when no license or VA/PA trigger is present.
 
-The existing `CreateStandardCviRecordsAsync` loop passes each selected facility’s own `FacilityKey` to the entity-assignment operation. I left the new-provider path, status whitelist (`M67G0Q3AIP`), `RECFLT_INT`, and Begin PAF behavior unchanged. Updated focused rule coverage in `NppAutoAcceptProcessingTests.cs` and `NppAutoAcceptProcessingRules.cs`.
+Do not stage the PAF API project file, NppTaskForm, StartPafFrom, AuditLog.cs, SubmitPafStrategy.cs, or skills.
 
-**Validation:** PAF processor build succeeded using an isolated artifacts directory. Static checks found no errors in the edited files. The focused test run did not finish: it stalled compiling the Blazor client dependency, so I can’t report a test pass. No commit was made.
+If any other file is in the diff, stop and report it.
+
+Message:
+create the CVI and hospital assignment for an existing NPP provider
+
+Return the hash and git status. Do not push.
