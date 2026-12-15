@@ -1,24 +1,47 @@
-152302 — The NPP entity assignment must use the facility selected on the PAF. Do not commit.
+**Production Values Not Verified**
+I can’t quote the saved `SelectedFacilities` name/key for PAF 327894 or the concrete `EntityKey` passed for provider H1000098057: this workspace has no incident record or production data access. I won’t infer those values from code or a test fixture, and I made no edits.
 
-Production PAF 327894, Sara Eunice Benitez, MD, provider H1000098057, submitted 12/15/2026 12:04 PM. HCP shows Texas Orthopedic Hospital. sProvider shows an Entity Assignment for HCA Houston Healthcare Pearland with status NPP - Active. Texas Orthopedic Hospital has no assignment from this PAF.
+**Code Quotes**
+In `SubmitPafStrategy.cs`, auto-accepted NPP submission awaits the reload before completing and queueing the submission:
 
-Quote these before editing:
-- The saved SelectedFacilities for form 327894: facility name and FacilityKey.
-- The reload that runs before the auto-accepted NPP submit, and what SelectedFacilities contains after that reload.
-- The loop that sets CrudEntityAssignmentOperation.EntityKey from facility.FacilityKey.
-- The ENTITY_K written for provider H1000098057.
+```csharp
+await cactusReloadHelper.ReloadTaskAndFacilitiesAsync(pafProcessingResult);
+...
+await CompleteMspAutoAcceptedSubmitAsync();
+```
 
-AC1. The facility selected on the ADD NPP PAF is still that facility when processing runs.
-AC2. ENTITYASSIGNMENTS.ENTITY_K is the FacilityKey of that selected facility.
-AC3. Selecting Texas Orthopedic Hospital must not create or update an assignment for HCA Houston Healthcare Pearland.
-AC4. The assignment is for provider H1000098057.
-AC5. When the existing status is blank, None/N/A, Inactive, NPP - Inactive, or NPP - Suspend, the status is still M67G0Q3AIP. Do not change that whitelist.
-AC6. Any other existing status is left unchanged.
-AC7. Each selected facility is processed with its own FacilityKey.
-AC8. After processing, the sProvider entity matches the facility shown on the submitted HCP PAF.
-AC9. The assignment update stays auditable back to the PAF.
-AC10. RECFLT_INT stays. Begin PAF stays unchanged.
+In `CactusReloadHelper.cs`, the reload compares currently available keys with the saved selections:
 
-If the saved FacilityKey is already Pearland while the screen shows Texas Orthopedic Hospital, the loss is before the processor. Fix the place that stores or reloads SelectedFacilities. If the saved key is Texas Orthopedic Hospital and EntityKey is something else, fix that assignment. Do not add a new facility-to-entity map.
+```csharp
+var stillAvailableKeys = facilities.Select(f => f.Key)
+    .Intersect(_formData.SelectedFacilities.Select(sf => sf.FacilityKey)).ToList();
+```
 
-NPP only. Build the processor project. Report the FacilityKey saved on 327894 and the EntityKey that was passed.
+When all selected facilities remain available, this method does not replace `SelectedFacilities`. If some are unavailable, it filters the list and marks processing as failed/returned.
+
+In `CactusUpdater.cs`, the assignment operation receives each selected facility’s key:
+
+```csharp
+foreach (var facility in pafDataContext.Paf.SelectedFacilities)
+{
+    var crudEntityAssignmentsOperation = new CrudEntityAssignmentOperation()
+    {
+        EntityKey = facility.FacilityKey,
+        PractitionerKey = practitionerKey,
+        ...
+    };
+}
+```
+
+In `CrudEntityAssignmentOperation.cs`, NPP is not a special `ResolveEntityK` case; outside PERF and Recruitment, it returns the supplied facility key:
+
+```csharp
+return facility.FacilityKey;
+```
+
+The insert writes that resolved value to `ENTITY_K`. Existing assignments are looked up using `PROVIDER_K`, `ENTITY_K = @EntityKey`, and `RECORDTYPE = 'E'`. So the source path does not show a Texas-to-Pearland remapping; the saved PAF key and runtime value are needed to identify where they diverge.
+
+The NPP status whitelist and `RECFLT_INT` logic were left untouched. No changes were made, no commit was created, and “Begin PAF” behavior remains unchanged.
+
+**Build**
+The PAF processor project build succeeded on `bug-NPP`.
