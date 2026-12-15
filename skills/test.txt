@@ -1,1 +1,4 @@
-Ashley, PAF 327894 shows Texas Orthopedic Hospital in HCP, but sProvider has NPP - Active on HCA Houston Healthcare Pearland. Can I get the saved SelectedFacilities FacilityKey for that PAF, and the facility key for each hospital, or can you tell me where to pull them?
+SELECT ENTITY_K, LONGNAME
+FROM VISUALCACTUS.ENTITIES
+WHERE LONGNAME LIKE '%Texas Orthopedic%'
+   OR LONGNAME LIKE '%Pearland%';
