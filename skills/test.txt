@@ -1,7 +1,9 @@
-SELECT ENTITY_K,
-       LEN(ENTITY_K) AS KeyLength,
-       DATALENGTH(ENTITY_K) AS KeyBytes,
-       LONGDESCRIPTION
-FROM VISUALCACTUS.ENTITIES
-WHERE ENTITY_K LIKE '%HCA00000018%'
-   OR ENTITY_K LIKE '%HCA00000344%';
+152302 — Create the CVI and entity assignment for an existing NPP provider. Do not commit.
+
+issue submitter: a CVI and an entity assignment are created for a new provider. They are not created for an existing provider. PAF 327894 is an existing provider, H1000098057. SelectedFacilities is Texas Orthopedic Hospital, FacilityKey HCA00000018. That key is the entity. Pearland is HCA00000344. Do not change the key.
+
+Quote UpdateFromNewAsync and UpdateFromExistingAsync in CactusUpdater before editing. The new path calls CreateStandardCviRecordsAsync and then CrudEntityAssignmentOperation with EntityKey = facility.FacilityKey for each selected facility. The existing NPP path must make that same CVI and entity-assignment call.
+
+Do not require an anchor CVI that stops the existing provider. Do not change M67G0Q3AIP, RECFLT_INT, or the new-provider path. Begin PAF stays unchanged.
+
+Build the processor project. Report the existing-provider call you added.
