@@ -1,9 +1,13 @@
-152302 — Create the CVI and entity assignment for an existing NPP provider. Do not commit.
+Updated the existing-provider NPP path so a completed, auto-accepted NPP creates the CVI and processes each selected facility even when no special license/VA-PA trigger is present. The call added is in `CactusUpdater.cs`:
 
-issue submitter: a CVI and an entity assignment are created for a new provider. They are not created for an existing provider. PAF 327894 is an existing provider, H1000098057. SelectedFacilities is Texas Orthopedic Hospital, FacilityKey HCA00000018. That key is the entity. Pearland is HCA00000344. Do not change the key.
+```csharp
+if (NppAutoAcceptProcessingRules.ShouldCreateNppCvi(paf))
+{
+    await CreateStandardCviRecordsAsync(pafDataContext, cactusAuditContext, cactusTransaction, paf,
+        practitionerKey, updateResult, portalClient, nppCviTrigger: nppCviTrigger);
+}
+```
 
-Quote UpdateFromNewAsync and UpdateFromExistingAsync in CactusUpdater before editing. The new path calls CreateStandardCviRecordsAsync and then CrudEntityAssignmentOperation with EntityKey = facility.FacilityKey for each selected facility. The existing NPP path must make that same CVI and entity-assignment call.
+The existing `CreateStandardCviRecordsAsync` loop passes each selected facility’s own `FacilityKey` to the entity-assignment operation. I left the new-provider path, status whitelist (`M67G0Q3AIP`), `RECFLT_INT`, and Begin PAF behavior unchanged. Updated focused rule coverage in `NppAutoAcceptProcessingTests.cs` and `NppAutoAcceptProcessingRules.cs`.
 
-Do not require an anchor CVI that stops the existing provider. Do not change M67G0Q3AIP, RECFLT_INT, or the new-provider path. Begin PAF stays unchanged.
-
-Build the processor project. Report the existing-provider call you added.
+**Validation:** PAF processor build succeeded using an isolated artifacts directory. Static checks found no errors in the edited files. The focused test run did not finish: it stalled compiling the Blazor client dependency, so I can’t report a test pass. No commit was made.
